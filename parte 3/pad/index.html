@@ -52,7 +52,7 @@ button{font-family:inherit}
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); }, RELAY = 'relay.php';
-  var room = '', key = '', since = 0, run = 0, dc = null, pc = null, inflight = false, lastSent = 0, dirty = true;
+  var room = '', key = '', since = 0, run = 0, dc = null, pc = null, inflight = false, lastSent = 0, joined = 0, dirty = true;
   // botões como contadores: se uma mensagem se perder, a próxima ainda conta o toque
   var s = { t: 's', id: Math.random().toString(36).slice(2, 8), n: 0, x: 0, y: 0, rx: 0, ry: 0, j: 0, jc: 0, sc: 0, st: 0 };
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* sem vibração */ } }
@@ -64,16 +64,17 @@ button{font-family:inherit}
   }
   function join(code) {
     run++; room = code.toUpperCase(); key = ''; led('', 'Conectando…');
-    call('join', {}).then(function (j) { key = j.key; since = j.seq; $('ask').classList.remove('on'); history.replaceState(null, '', '#' + room); led('ok', 'Conectado'); dirty = true; poll(run); })
+    call('join', {}).then(function (j) { key = j.key; since = j.seq; joined = performance.now(); $('ask').classList.remove('on'); history.replaceState(null, '', '#' + room); led('ok', 'Conectado'); dirty = true; poll(run); })
       .catch(function (e) { if (e.gone) ask('Código não encontrado. Confira o código na tela do computador.'); else ask('Sem resposta do computador. Confira se os dois estão no mesmo Wi-Fi.'); });
   }
   function poll(id) {
     if (id !== run) return;
-    call('poll', undefined, '&since=' + since).then(function (j) { if (id !== run) return; since = j.seq; j.msgs.forEach(got); led('ok', 'Conectado'); poll(id); })
+    var live = dc && dc.readyState === 'open', w = live ? 5000 : performance.now() - joined < 15000 ? 250 : 600; // só o relay do Vercel usa
+    call('poll', undefined, '&since=' + since + '&w=' + w).then(function (j) { if (id !== run) return; since = j.seq; j.msgs.forEach(got); led('ok', 'Conectado'); poll(id); })
       .catch(function (e) { if (id !== run) return; if (e.gone) ask('A ligação foi encerrada. Leia o QR code de novo.'); else { led('bad', 'Reconectando…'); setTimeout(function () { poll(id); }, 900); } });
   }
   function got(m) {
-    if (m.t === 'rtc') answer(m.sdp);
+    if (m.t === 'rtc') { joined = performance.now(); answer(m.sdp); }
     else if (m.t === 'hi?') call('send', [{ t: 'hi' }]).catch(function () {});
     else if (m.t === 'v') buzz(m.ms);
     else if (m.t === 'g') { $('B').classList.toggle('no', !m.swing); $('S').classList.toggle('go', !!m.menu); }
@@ -92,7 +93,7 @@ button{font-family:inherit}
     var now = performance.now(), live = dc && dc.readyState === 'open';
     if (!dirty && now - lastSent < (live ? 400 : 900)) return;
     if (live) { s.n++; dc.send(JSON.stringify(s)); dirty = false; lastSent = now; return; }
-    if (inflight) return; // pelo relay vai uma de cada vez, sempre com o estado mais novo
+    if (inflight || now - lastSent < 50) return; // pelo relay vai uma de cada vez, sempre com o estado mais novo
     s.n++; dirty = false; lastSent = now; inflight = true;
     call('send', [s]).catch(function () { dirty = true; }).then(function () { inflight = false; });
   }, 16);
