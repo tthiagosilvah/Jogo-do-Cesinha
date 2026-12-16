@@ -1,6 +1,15 @@
 {
   "framework": null,
   "installCommand": "",
-  "buildCommand": "mkdir -p public && for i in 1 2 3 4 5; do cp -r \"parte $i/.\" public/; done",
-  "outputDirectory": "public"
+  "buildCommand": "mkdir -p public; if [ -d \"parte 1\" ]; then for d in parte*; do cp -r \"$d/.\" public; done; else cp -r *.html *.js *.css kd pad assets kd-data public; fi; rm -f public/pad/relay.php",
+  "outputDirectory": "public",
+  "regions": [
+    "gru1"
+  ],
+  "rewrites": [
+    {
+      "source": "/pad/relay.php",
+      "destination": "/api/relay"
+    }
+  ]
 }
