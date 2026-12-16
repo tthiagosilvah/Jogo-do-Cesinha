@@ -1,0 +1,13 @@
+CESINHA NO MUNDO DOS SONHOS - como colocar na internet
+
+1. Descompacte este ZIP.
+2. Envie TODO o conteudo (index.html, game.js, pastas kd, pad, assets e kd-data) para a pasta publica da hospedagem
+   (geralmente public_html, www ou htdocs). Pode ser tambem uma subpasta.
+3. Abra o endereco do site. Pronto.
+
+Jogar com um controle (celular): precisa de uma hospedagem com PHP 7.1 ou mais novo, que e o comum nas hospedagens
+compartilhadas. Em hospedagens so de arquivos (Netlify, GitHub Pages, itch.io...) o jogo funciona normalmente com teclado,
+mouse e toque, mas o botao do controle avisa que a ligacao nao esta disponivel.
+
+Use o endereco com https:// se a hospedagem oferecer.
+Abrir o index.html direto do computador, com dois cliques, nao funciona: os navegadores bloqueiam. Ele precisa de um servidor.
