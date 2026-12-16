@@ -8,13 +8,13 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
 
 export function createPad() {
-  let room = null, key = null, urls = [], since = 0, polling = 0, pc = null, dc = null, ui = null;
+  let room = null, key = null, urls = [], since = 0, polling = 0, wait = null, pc = null, dc = null, ui = null;
   let seen = null, st = null, lastAt = 0, lastTake = 0, hurt = false, told = '';
   const neutral = { x: 0, y: 0, jump: false, jumpPressed: false, swing: false, lookX: 0, lookY: 0 };
   const curve = (v) => Math.sign(v) * Math.abs(v) ** 1.6;
 
-  async function call(op, body, q = '') {
-    const r = await fetch(`${RELAY}?op=${op}${room ? '&room=' + room + '&key=' + key : ''}${q}`, { method: body === undefined ? 'GET' : 'POST', cache: 'no-store', body: body === undefined ? undefined : JSON.stringify(body) });
+  async function call(op, body, q = '', signal) {
+    const r = await fetch(`${RELAY}?op=${op}${room ? '&room=' + room + '&key=' + key : ''}${q}`, { method: body === undefined ? 'GET' : 'POST', cache: 'no-store', signal, body: body === undefined ? undefined : JSON.stringify(body) });
     let j = null; try { j = await r.json(); } catch { /* não é o relay */ }
     if (!j) throw Object.assign(new Error('sem relay'), { noRelay: true });
     if (!j.ok) throw Object.assign(new Error(j.err || 'erro'), { gone: j.err === 'sala' });
@@ -31,7 +31,7 @@ export function createPad() {
     if (seen && seen.id === m.id && m.n <= seen.n) return; // chegou fora de ordem
     if (!seen || seen.id !== m.id) seen = { id: m.id, n: m.n, jc: m.jc, sc: m.sc, st: m.st };
     seen.n = m.n; st = m; lastAt = performance.now();
-    if (!api.on) { api.on = true; lastTake = 0; status(); toast('Controle conectado'); }
+    if (!api.on) { api.on = true; lastTake = 0; hurry(); status(); toast('Controle conectado'); }
     if (m.st !== seen.st) { seen.st = m.st; pressStart(); }
   }
   function lost() { if (!api.on) return; api.on = false; st = null; status(); toast('Controle desconectado'); }
@@ -59,21 +59,27 @@ export function createPad() {
       dc = me.createDataChannel('c', { ordered: false, maxRetransmits: 0 });
       dc.onmessage = (e) => { try { onMsg(JSON.parse(e.data)); } catch { /* mensagem quebrada */ } };
       dc.onopen = () => { told = ''; };
+      dc.onclose = () => { if (me === pc) hurry(); };
       await me.setLocalDescription(await me.createOffer());
       await Promise.race([new Promise((r) => { const f = () => me.iceGatheringState === 'complete' && r(); me.onicegatheringstatechange = f; f(); }), new Promise((r) => setTimeout(r, 1200))]);
       if (me === pc) await call('send', [{ t: 'rtc', sdp: me.localDescription.sdp }]);
     } catch (e) { console.info('[kd] controle: sem ligação direta', e); }
   }
 
+  // intervalo das consultas na hospedagem (só o relay do Vercel usa): economiza o banco quando a ligação é direta ou ninguém joga
+  const pace = () => (api.direct ? 3000 : api.on ? 60 : ui ? 400 : 4000);
+  const hurry = () => { if (wait) wait.abort(); }; // a situação mudou: refaz a consulta com o novo intervalo
   async function poll() {
     const id = ++polling; let bad = 0;
     while (id === polling && room) {
+      const ctl = wait = new AbortController();
       try {
-        const r = await call('poll', undefined, '&since=' + since); bad = 0;
+        const r = await call('poll', undefined, '&since=' + since + '&w=' + pace(), ctl.signal); bad = 0;
         if (id !== polling) return;
         since = r.seq; for (const m of r.msgs) onMsg(m);
       } catch (e) {
         if (id !== polling) return;
+        if (ctl.signal.aborted) continue;
         if (e.gone) { room = null; sessionStorage.removeItem(SAVE); lost(); if (ui) start(); return; }
         if (++bad > 30) { lost(); return; }
         await new Promise((r) => setTimeout(r, Math.min(4000, 300 * bad)));
@@ -100,7 +106,7 @@ export function createPad() {
     back.append(card); back.addEventListener('click', (e) => { if (e.target === back) close(); });
     const esc = (e) => { if (e.key === 'Escape') close(); }; window.addEventListener('keydown', esc);
     ui = { back, card, esc, pick: 0 }; document.body.append(back);
-    if (room) status(); else start();
+    if (room) { hurry(); status(); } else start();
   }
   function close() { if (!ui) return; window.removeEventListener('keydown', ui.esc); ui.back.remove(); ui = null; }
   function status(err) {
@@ -109,7 +115,7 @@ export function createPad() {
     const x = btn('kd-pad-x', '×', close); x.setAttribute('aria-label', 'Fechar');
     c.append(x, el('h2', '', api.on ? 'Controle conectado' : 'Use o celular como controle'));
     if (err) {
-      c.append(el('p', 'kd-pad-txt', err !== 'norelay' ? 'Não foi possível criar a ligação com o celular.' : /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) ? 'O servidor do jogo está numa versão antiga. Feche a janela preta do iniciar.bat, abra de novo e recarregue esta página.' : 'Esta hospedagem não faz a ligação com o celular: ela precisa aceitar PHP. O jogo continua funcionando com teclado, mouse e toque.'), btn('kd-btn kd-btn--ghost', 'Tentar de novo', start));
+      c.append(el('p', 'kd-pad-txt', err !== 'norelay' ? 'Não foi possível criar a ligação com o celular.' : /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname) ? 'O servidor do jogo está numa versão antiga. Feche a janela preta do iniciar.bat, abra de novo e recarregue esta página.' : 'Esta hospedagem não faz a ligação com o celular: ela precisa aceitar PHP ou ser o Vercel com o banco Redis ligado. O jogo continua funcionando com teclado, mouse e toque.'), btn('kd-btn kd-btn--ghost', 'Tentar de novo', start));
       return;
     }
     if (api.on) {
