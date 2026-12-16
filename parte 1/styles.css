@@ -1,0 +1,2739 @@
+/* KAYE Dream World — interface layer. Phones in portrait first. */
+
+:root {
+  --kd-cream: #fff6e9;
+  --kd-red: #e2553d;
+  --kd-mustard: #e3a72f;
+  --kd-rattan: #d9a066;
+  --kd-ivy: #3f7d4e;
+  --kd-slate: #5e7190;
+  --kd-lav: #b9a7ff;
+  --kd-pink: #ffb7d5;
+  --kd-peach: #ffc9a3;
+  --kd-sky: #9ad8ff;
+  --kd-ink: #2b2238;
+  --kd-ink-soft: rgba(43, 34, 56, 0.62);
+  --kd-card: rgba(255, 246, 233, 0.94);
+  --kd-shadow: 0 10px 30px rgba(43, 34, 56, 0.22);
+  --kd-radius: 22px;
+  --kd-font: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --kd-safe-top: env(safe-area-inset-top, 0px);
+  --kd-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --kd-safe-left: env(safe-area-inset-left, 0px);
+  --kd-safe-right: env(safe-area-inset-right, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #f7c9c0;
+  color: var(--kd-ink);
+  font-family: var(--kd-font);
+  font-size: 16px;
+  line-height: 1.3;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+#kd-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+}
+
+#kd-controls,
+#kd-ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#kd-controls > *,
+#kd-ui > * {
+  pointer-events: auto;
+}
+
+#kd-ui {
+  z-index: 20;
+}
+
+#kd-controls {
+  z-index: 10;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--kd-lav);
+  outline-offset: 2px;
+}
+
+/* ── shared pieces ───────────────────────────────────────────── */
+
+.kd-card {
+  background: var(--kd-card);
+  border-radius: var(--kd-radius);
+  box-shadow: var(--kd-shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.kd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--kd-red);
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.2px;
+  box-shadow: 0 6px 0 #b63f2b, 0 12px 22px rgba(226, 85, 61, 0.35);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.2s ease;
+}
+
+.kd-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #b63f2b, 0 6px 12px rgba(226, 85, 61, 0.3);
+}
+
+.kd-btn[disabled] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.kd-btn--ghost {
+  background: #fff;
+  color: var(--kd-ink);
+  box-shadow: 0 4px 0 rgba(43, 34, 56, 0.16), 0 8px 18px rgba(43, 34, 56, 0.12);
+}
+
+.kd-btn--ghost:active {
+  box-shadow: 0 1px 0 rgba(43, 34, 56, 0.16);
+}
+
+.kd-btn--small {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.kd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--kd-card);
+  box-shadow: 0 4px 14px rgba(43, 34, 56, 0.16);
+  font-weight: 800;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.kd-iconbtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--kd-card);
+  box-shadow: 0 4px 14px rgba(43, 34, 56, 0.16);
+  color: var(--kd-ink);
+}
+
+.kd-iconbtn:active {
+  transform: scale(0.94);
+}
+
+.kd-hidden {
+  display: none !important;
+}
+
+/* ── loading ─────────────────────────────────────────────────── */
+
+#kd-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: linear-gradient(180deg, #b9a7ff 0%, #ffb7d5 48%, #ffc9a3 100%);
+  transition: opacity 0.5s ease;
+}
+
+#kd-loading.kd-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kd-logo {
+  margin: 0;
+  text-align: center;
+  font-weight: 900;
+  font-size: clamp(40px, 12vw, 72px);
+  line-height: 0.92;
+  letter-spacing: -1px;
+  color: #fff;
+  text-shadow: 0 4px 0 rgba(226, 85, 61, 0.85), 0 10px 30px rgba(120, 70, 160, 0.45);
+}
+
+.kd-logo small {
+  display: block;
+  font-size: 0.42em;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 0 rgba(94, 113, 144, 0.75);
+}
+
+.kd-loading-text {
+  font-weight: 700;
+  color: rgba(43, 34, 56, 0.7);
+}
+
+.kd-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 255, 255, 0.5);
+  border-top-color: #fff;
+  animation: kd-spin 0.9s linear infinite;
+}
+
+@keyframes kd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── menu (nickname) ─────────────────────────────────────────── */
+
+.kd-menu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Title at the top, form at the bottom: the character stays visible between them. */
+  justify-content: flex-start;
+  gap: 14px;
+  padding: calc(var(--kd-safe-top) + 22px) 18px calc(var(--kd-safe-bottom) + 20px);
+  pointer-events: none;
+}
+
+.kd-menu-form {
+  margin-top: auto;
+}
+
+.kd-menu > * {
+  pointer-events: auto;
+}
+
+.kd-menu-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.kd-menu-title {
+  text-align: center;
+  pointer-events: none;
+}
+
+.kd-menu-title .kd-logo {
+  font-size: clamp(34px, 10vw, 60px);
+}
+
+.kd-menu-sub {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(43, 34, 56, 0.45);
+}
+
+.kd-menu-form {
+  width: min(420px, 100%);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kd-label {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--kd-ink-soft);
+  padding-left: 6px;
+}
+
+.kd-input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 18px;
+  border-radius: 16px;
+  border: 2px solid rgba(43, 34, 56, 0.14);
+  background: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--kd-ink);
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: manipulation;
+}
+
+.kd-input::placeholder {
+  color: rgba(43, 34, 56, 0.32);
+  font-weight: 700;
+}
+
+.kd-error {
+  min-height: 20px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #b3301c;
+  padding-left: 6px;
+}
+
+.kd-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kd-suggest button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--kd-lav);
+  font-weight: 800;
+}
+
+.kd-menu-row {
+  display: flex;
+  gap: 10px;
+}
+
+.kd-menu-row > .kd-btn {
+  flex: 1;
+}
+
+/* ── HUD ─────────────────────────────────────────────────────── */
+
+/* Named through #kd-ui on purpose: `#kd-ui > *` above gives every direct child
+   `pointer-events: auto`, and a bare `.kd-hud` cannot outrank it. The HUD covers the
+   whole screen, so without this it took every press meant for the world: no thumb
+   stick, no jump button, no mouse look. Only its own parts take presses. */
+#kd-ui > .kd-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.kd-hud > * {
+  pointer-events: auto;
+}
+
+.kd-hud-top {
+  position: absolute;
+  top: calc(var(--kd-safe-top) + 10px);
+  left: calc(var(--kd-safe-left) + 10px);
+  right: calc(var(--kd-safe-right) + 10px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.kd-hud-top > * {
+  pointer-events: auto;
+}
+
+.kd-hud-left,
+.kd-hud-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kd-hud-left {
+  align-items: flex-start;
+}
+
+.kd-hud-right {
+  align-items: flex-end;
+}
+
+.kd-hud-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.kd-hearts {
+  display: inline-flex;
+  gap: 3px;
+  color: var(--kd-red);
+}
+
+.kd-hearts .kd-off {
+  color: rgba(43, 34, 56, 0.2);
+}
+
+.kd-score {
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: right;
+}
+
+.kd-score.kd-bump {
+  animation: kd-bump 0.28s ease;
+}
+
+@keyframes kd-bump {
+  40% {
+    transform: scale(1.22);
+    color: var(--kd-red);
+  }
+}
+
+.kd-chip--zone {
+  font-size: 13px;
+  min-height: 34px;
+  color: var(--kd-ink-soft);
+}
+
+.kd-star-ico {
+  color: var(--kd-mustard);
+  display: inline-flex;
+}
+
+.kd-status {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--kd-safe-top) + 160px);
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(43, 34, 56, 0.72);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* a zone's own files are on their way (shown over the cover between zones) */
+.kd-loadcard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(43, 34, 56, 0.72);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.kd-spinner--small {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-width: 3px;
+}
+
+.kd-toasts {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(92vw, 480px);
+  pointer-events: none;
+  /* above the overlays (the board, the finish card): "Link copied" is said there too */
+  z-index: 6;
+}
+
+.kd-toast {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--kd-card);
+  box-shadow: var(--kd-shadow);
+  font-weight: 800;
+  text-align: center;
+  animation: kd-toast-in 0.25s ease both;
+}
+
+.kd-toast.kd-out {
+  animation: kd-toast-out 0.3s ease both;
+}
+
+@keyframes kd-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@keyframes kd-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.kd-zonecard {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 30%;
+  text-align: center;
+  pointer-events: none;
+  animation: kd-zone 2.6s ease both;
+}
+
+.kd-zonecard h2 {
+  margin: 0;
+  font-size: clamp(30px, 9vw, 54px);
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(226, 85, 61, 0.85), 0 8px 26px rgba(43, 34, 56, 0.5);
+}
+
+.kd-zonecard p {
+  margin: 6px 0 0;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(43, 34, 56, 0.6);
+}
+
+@keyframes kd-zone {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  14%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* speech card (Kareema, Bob) */
+.kd-say {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--kd-safe-top) + 164px);
+  transform: translateX(-50%);
+  width: min(92vw, 440px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 10px;
+  animation: kd-toast-in 0.25s ease both;
+  pointer-events: none;
+}
+
+.kd-say-face {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--kd-pink), var(--kd-lav));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 900;
+  font-size: 24px;
+  overflow: hidden;
+}
+
+.kd-say-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kd-say-name {
+  font-weight: 900;
+  font-size: 13px;
+  color: var(--kd-red);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.kd-say-text {
+  font-weight: 700;
+  font-size: 16px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.kd-fps {
+  position: absolute;
+  left: 10px;
+  bottom: calc(var(--kd-safe-bottom) + 6px);
+  font: 600 11px/1.2 ui-monospace, monospace;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 3px 6px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* ── leaderboard / result ────────────────────────────────────── */
+
+.kd-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--kd-safe-top) + 14px) 14px calc(var(--kd-safe-bottom) + 14px);
+  background: rgba(43, 34, 56, 0.42);
+  animation: kd-fade 0.2s ease both;
+  z-index: 5;
+}
+
+@keyframes kd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.kd-board {
+  width: min(460px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 16px;
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* The plain board keeps its rows in a wrapper (ui/leaderboard.js): without these the
+   wrapper cannot become shorter than its ten rows, and on a low screen the last ones
+   were cut off with nothing to scroll. */
+.kd-board > div:not([class]) {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kd-board > :has(> .kd-rows) {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kd-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kd-board h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.kd-board-sub {
+  margin: -6px 0 0;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--kd-ink-soft);
+}
+
+.kd-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.kd-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 14px 4px 6px;
+  border-radius: 16px;
+  background: #fff;
+  font-weight: 800;
+}
+
+.kd-row--1 {
+  background: linear-gradient(90deg, #ffe9a8, #fff6d8);
+}
+
+.kd-row--2 {
+  background: linear-gradient(90deg, #e3e8f0, #f6f8fb);
+}
+
+.kd-row--3 {
+  background: linear-gradient(90deg, #f1cfb2, #fbeadb);
+}
+
+.kd-row--me {
+  outline: 3px solid var(--kd-lav);
+}
+
+.kd-place {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 15px;
+  color: var(--kd-ink-soft);
+}
+
+.kd-place--1 {
+  color: #d99a00;
+}
+
+.kd-place--2 {
+  color: #8c99ab;
+}
+
+.kd-place--3 {
+  color: #b9703a;
+}
+
+.kd-nick {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kd-nick small {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--kd-red);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.kd-pts {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.kd-pts small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--kd-ink-soft);
+}
+
+.kd-empty {
+  padding: 22px 10px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--kd-ink-soft);
+}
+
+.kd-result {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kd-stat {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.kd-stat span {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--kd-ink-soft);
+}
+
+.kd-stat b {
+  font-size: 26px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.kd-rank {
+  margin: 0;
+  text-align: center;
+  font-weight: 900;
+  color: var(--kd-red);
+}
+
+.kd-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.kd-actions > * {
+  flex: 1;
+}
+
+/* crash / unsupported */
+.kd-crash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(180deg, #b9a7ff, #ffb7d5);
+}
+
+.kd-crash .kd-card {
+  padding: 22px;
+  max-width: 380px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.kd-crash h2 {
+  margin: 0;
+}
+
+.kd-crash p {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (min-width: 760px) and (orientation: landscape) {
+  .kd-menu {
+    align-items: flex-start;
+    justify-content: center;
+    gap: 22px;
+    padding-left: 5vw;
+  }
+
+  .kd-menu-form {
+    margin-top: 0;
+  }
+
+  .kd-menu-top {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    right: 0;
+    padding: 0 18px;
+  }
+
+  .kd-menu-title {
+    text-align: left;
+  }
+
+  .kd-toasts {
+    top: 16%;
+  }
+
+  /* On a wide screen the top centre belongs to the world (signs, the zone card);
+     speech sits at the bottom like film subtitles, above the strip of key hints. */
+  .kd-say {
+    top: auto;
+    bottom: calc(var(--kd-safe-bottom) + 64px);
+  }
+
+  .kd-status {
+    top: calc(var(--kd-safe-top) + 18px);
+  }
+
+  .kd-embedded .kd-say {
+    bottom: calc(var(--kd-safe-bottom) + 136px);
+  }
+}
+
+/* Shown inside another site's page (the platform's catalog): the host lays a toolbar of
+   about 64 px over the bottom centre. Keep the Play button and the key hints above it. */
+.kd-embedded .kd-menu {
+  padding-bottom: calc(var(--kd-safe-bottom) + 92px);
+}
+
+.kd-embedded .kd-in-keys {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-toast,
+  .kd-zonecard,
+  .kd-say,
+  .kd-overlay,
+  .kd-score.kd-bump {
+    animation-duration: 0.01s;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   TALKING — phrases, text chat, rooms for friends (CHAT_VOICE_SPEC.md §1, §4, §5).
+   Everything from here to "end of talking" belongs to ui/chat.js and to the chat
+   parts of ui/hud.js and ui/menu.js.
+
+   Where it sits:
+     mouse                 the chat button in the bottom left corner; the log and the
+                           panel above it
+     touch                 the buttons on the right, just above the jump buttons; the
+                           panel to their left, above where the thumb stick rests —
+                           never under a game button
+     touch, low and wide   (a phone held sideways) the buttons at the bottom centre,
+                           between stick and jump; the panel above them; the log under
+                           the hearts
+   `kd-touch` is put on <html> by main.js. `kd-embedded` means the game is shown inside
+   another page, whose toolbar owns the bottom 92 px.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.kd-hud {
+  /* The engine's control unit (engine/input.js). On a touch screen the jump buttons take
+     22px + 2.3 units from the bottom right corner; the thumb stick, 1.55 units across,
+     rests max(0.62 units + 60px, 20 % of the height) above the bottom edge and
+     max(0.62 units + 26px, 20 % of the width) from the left one. */
+  --kd-talk-u: clamp(62px, 18vmin, 96px);
+  --kd-talk-lift: 0px;
+  /* The bottom edge of the chat buttons… */
+  --kd-talk-dock: calc(var(--kd-safe-bottom) + 10px + var(--kd-talk-lift));
+  /* …and of the panel and the log. */
+  --kd-talk-panel: calc(var(--kd-talk-dock) + 52px);
+}
+
+/* The frame counter of `?debug` sits in the same corner. */
+.kd-hud--fps {
+  --kd-talk-lift: 22px;
+}
+
+.kd-embedded .kd-hud {
+  --kd-talk-lift: 92px;
+}
+
+.kd-touch .kd-hud {
+  --kd-talk-dock: calc(
+    var(--kd-safe-bottom) +
+      max(
+        22px + var(--kd-talk-u) * 2.3 + 14px,
+        max(var(--kd-talk-u) * 0.62 + 60px, 20vh) + var(--kd-talk-u) * 0.775 + 8px
+      )
+  );
+  --kd-talk-panel: var(--kd-talk-dock);
+}
+
+@supports (height: 1dvh) {
+  .kd-touch .kd-hud {
+    --kd-talk-dock: calc(
+      var(--kd-safe-bottom) +
+        max(
+          22px + var(--kd-talk-u) * 2.3 + 14px,
+          max(var(--kd-talk-u) * 0.62 + 60px, 20dvh) + var(--kd-talk-u) * 0.775 + 8px
+        )
+    );
+  }
+}
+
+/* ── the buttons (hud.js) ── */
+
+.kd-hud-dock {
+  position: absolute;
+  left: calc(var(--kd-safe-left) + 10px);
+  bottom: var(--kd-talk-dock);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kd-touch .kd-hud-dock {
+  left: auto;
+  right: calc(var(--kd-safe-right) + 14px);
+  /* the chat button lowest, nearest the thumb */
+  flex-direction: column-reverse;
+}
+
+.kd-hud-chat,
+.kd-hud-people,
+.kd-hud-invite {
+  position: relative;
+}
+
+.kd-hud-chat.kd-on,
+.kd-hud-people.kd-on {
+  background: var(--kd-ink);
+  color: var(--kd-cream);
+}
+
+/* a key, drawn as its cap */
+.kd-keycap {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--kd-ink);
+  color: var(--kd-cream);
+  font: 800 11px/18px var(--kd-font);
+  text-align: center;
+}
+
+.kd-touch .kd-keycap {
+  display: none;
+}
+
+.kd-hud-chat .kd-keycap,
+.kd-chat-send .kd-keycap {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  box-shadow: 0 0 0 2px var(--kd-cream);
+}
+
+.kd-hud-chat.kd-on .kd-keycap {
+  background: var(--kd-cream);
+  color: var(--kd-ink);
+  box-shadow: 0 0 0 2px var(--kd-ink);
+}
+
+/* how many are in the room, on the people button */
+.kd-hud-badge {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--kd-mustard);
+  color: var(--kd-ink);
+  font: 800 11px/18px var(--kd-font);
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--kd-cream);
+}
+
+/* a room for friends: the lock beside "N here", and a small one on the invite button */
+.kd-hud-room {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.kd-hud-lock {
+  gap: 5px;
+  color: var(--kd-ink);
+}
+
+.kd-hud-invite-lock {
+  display: none;
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: var(--kd-ink);
+  color: var(--kd-cream);
+  box-shadow: 0 0 0 2px var(--kd-cream);
+}
+
+.kd-hud-invite--friends .kd-hud-invite-lock {
+  display: inline-flex;
+}
+
+@media (max-width: 480px) {
+  .kd-hud-lock {
+    padding: 0 10px;
+  }
+
+  .kd-hud-lock span {
+    display: none;
+  }
+}
+
+/* ── the log, the panel of phrases, the people (chat.js) ── */
+
+.kd-hud > .kd-chat {
+  position: absolute;
+  left: calc(var(--kd-safe-left) + 10px);
+  bottom: var(--kd-talk-panel);
+  width: min(380px, calc(100vw - 20px - var(--kd-safe-left) - var(--kd-safe-right)));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  /* A panel the player opened lies over a character's speech card and the toasts
+     (never over a board: that one has z-index 5). */
+  z-index: 2;
+  /* the log lets every touch and click through to the game */
+  pointer-events: none;
+}
+
+.kd-touch .kd-hud > .kd-chat {
+  left: auto;
+  /* beside the buttons: 14px + a button + 8px */
+  right: calc(var(--kd-safe-right) + 66px);
+  width: min(400px, calc(100vw - 76px - var(--kd-safe-left) - var(--kd-safe-right)));
+}
+
+.kd-chat-log {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.kd-chat-line {
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(43, 34, 56, 0.62);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.25;
+  /* a line is one player's words: it wraps anywhere and nothing sticks out of it */
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  transition: opacity 0.6s ease;
+  animation: kd-toast-in 0.2s ease both;
+}
+
+.kd-chat-line.kd-old {
+  opacity: 0;
+}
+
+/* among friends, what was just said comes back while the panel is open */
+.kd-chat--priv.kd-chat--open .kd-chat-line.kd-old {
+  opacity: 1;
+}
+
+.kd-chat-nick {
+  margin-right: 6px;
+  font-weight: 900;
+  color: var(--kd-peach);
+}
+
+.kd-chat-line--me .kd-chat-nick {
+  color: #ffe08a;
+}
+
+.kd-chat-line--note {
+  background: rgba(43, 34, 56, 0.46);
+  font-style: italic;
+}
+
+.kd-chat-panel,
+.kd-ppl {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  max-height: calc(100vh - var(--kd-talk-panel) - var(--kd-safe-top) - 8px);
+  pointer-events: auto;
+  touch-action: manipulation;
+  animation: kd-toast-in 0.18s ease both;
+}
+
+@supports (height: 1dvh) {
+  .kd-chat-panel,
+  .kd-ppl {
+    /* follows a phone's keyboard where the keyboard makes the page lower */
+    max-height: calc(100dvh - var(--kd-talk-panel) - var(--kd-safe-top) - 8px);
+  }
+}
+
+/* the text field of a room for friends: above the grid, so a phone's keyboard never covers it */
+.kd-chat-entry {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.kd-chat-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kd-chat-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 2px solid rgba(43, 34, 56, 0.14);
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  /* 16px: a phone does not zoom in on a field of this size */
+  font-size: 16px;
+  color: var(--kd-ink);
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: manipulation;
+}
+
+.kd-chat-input::placeholder {
+  color: rgba(43, 34, 56, 0.4);
+}
+
+.kd-chat-send {
+  flex: none;
+  position: relative;
+  background: var(--kd-red);
+  color: #fff;
+  box-shadow: 0 3px 0 #b63f2b;
+}
+
+.kd-chat-hint,
+.kd-chat-note {
+  flex: none;
+  margin: 0;
+  padding: 0 4px;
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.kd-chat-hint {
+  color: #b3301c;
+}
+
+.kd-chat-note {
+  color: var(--kd-ink-soft);
+}
+
+.kd-chat-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  /* on a screen too low for all of it, the grid scrolls and the field stays */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  /* room for the buttons' shadows */
+  padding-bottom: 3px;
+}
+
+.kd-chat-words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.kd-chat-emojis {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.kd-chat-phrase {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 0 rgba(43, 34, 56, 0.14);
+  font-weight: 800;
+  font-size: 15px;
+  text-align: left;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: transform 0.06s ease, opacity 0.2s ease;
+}
+
+.kd-chat-phrase:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.kd-chat-phrase[disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.kd-chat-phrase-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kd-chat-phrase--emoji {
+  justify-content: center;
+  padding: 0;
+  font-size: 23px;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+/* a thumb needs more than a mouse pointer does */
+.kd-touch .kd-chat-phrase {
+  min-height: 46px;
+  justify-content: center;
+}
+
+/* the people of a room for friends */
+.kd-ppl {
+  padding: 12px;
+}
+
+.kd-ppl-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kd-ppl-head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.kd-ppl-lock {
+  display: inline-flex;
+  color: var(--kd-slate);
+}
+
+.kd-ppl-count {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--kd-ink-soft);
+  white-space: nowrap;
+}
+
+.kd-ppl-close {
+  width: 34px;
+  height: 34px;
+  background: rgba(43, 34, 56, 0.08);
+  box-shadow: none;
+}
+
+.kd-ppl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.kd-ppl-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 2px 4px 2px 10px;
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 800;
+}
+
+.kd-ppl-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kd-ppl-tag {
+  flex: none;
+  padding-right: 8px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--kd-red);
+}
+
+.kd-ppl-row--muted .kd-ppl-name {
+  color: var(--kd-ink-soft);
+  text-decoration: line-through;
+}
+
+.kd-ppl-mute {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: rgba(43, 34, 56, 0.07);
+  box-shadow: none;
+}
+
+.kd-ppl-mute[aria-pressed='true'] {
+  background: var(--kd-red);
+  color: #fff;
+}
+
+/* voice (the next part): a ring beside the name — on, and filled while speaking */
+.kd-ppl-ring {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.kd-ppl-row--mic .kd-ppl-ring,
+.kd-ppl-row--speaking .kd-ppl-ring {
+  border-color: var(--kd-ivy);
+}
+
+.kd-ppl-row--speaking .kd-ppl-ring {
+  background: var(--kd-ivy);
+  box-shadow: 0 0 0 3px rgba(63, 125, 78, 0.28);
+}
+
+.kd-ppl-alone,
+.kd-ppl-note {
+  flex: none;
+  margin: 0;
+  padding: 0 4px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--kd-ink-soft);
+}
+
+.kd-ppl-invite {
+  flex: none;
+}
+
+/* ── the start screen (menu.js): the second button ── */
+
+.kd-menu-plays {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kd-menu-friends {
+  min-height: 46px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+
+.kd-menu-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -4px 0 0;
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  /* two even lines on a narrow phone, not one long line and a lone word */
+  text-wrap: balance;
+  color: var(--kd-ink-soft);
+}
+
+.kd-menu-note--invited {
+  margin: 0;
+  color: var(--kd-ink);
+}
+
+/* ── a phone held sideways: low and wide ── */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .kd-touch .kd-hud {
+    --kd-talk-dock: calc(var(--kd-safe-bottom) + 10px + var(--kd-talk-lift));
+    --kd-talk-panel: calc(var(--kd-talk-dock) + 52px);
+  }
+
+  .kd-touch .kd-hud-dock {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    flex-direction: row;
+  }
+
+  .kd-touch .kd-hud > .kd-chat {
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    /* between where the thumb stick rests and the jump buttons */
+    width: min(
+      400px,
+      calc(100vw - 2 * (max(var(--kd-talk-u) * 0.62 + 26px, 20vw) + var(--kd-talk-u) * 0.775 + 8px))
+    );
+  }
+
+  /* The bottom centre is where the characters' speech card goes: the log moves under the
+     hearts, two lines of it, in the strip the panel leaves free. */
+  .kd-touch .kd-chat-log {
+    position: fixed;
+    left: calc(var(--kd-safe-left) + 10px);
+    top: calc(var(--kd-safe-top) + 156px);
+    max-width: 25vw;
+  }
+
+  .kd-touch .kd-chat-line:nth-last-child(n + 3) {
+    display: none;
+  }
+
+  /* Four rows of buttons and the row of emoji have to fit under the text field. */
+  .kd-touch .kd-chat-phrase {
+    min-height: 42px;
+    font-size: 14px;
+  }
+
+  .kd-touch .kd-chat-phrase--emoji {
+    font-size: 22px;
+  }
+
+  /* The start screen has no height to spare: the two buttons side by side, no line under them. */
+  .kd-menu-form {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .kd-menu-plays {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .kd-menu-plays > .kd-btn {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .kd-menu-note:not(.kd-menu-note--invited) {
+    display: none;
+  }
+}
+
+/* The start screen on a low, wide screen — a phone held sideways, whatever its width.
+   The column a wide screen uses (title above the form, at the left), but small enough
+   for the name field and both buttons to be on the screen at once: at 360 px of height
+   the title, the field and the buttons used to need 480. The Top 10 chip moves to the
+   right corner, out of the title's way. Centred by its own margins, not by
+   `justify-content`, so that on a screen lower still the column scrolls from its top
+   instead of hiding the Play button. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .kd-menu {
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 10px;
+    padding-left: max(5vw, calc(var(--kd-safe-left) + 14px));
+    overflow-y: auto;
+  }
+
+  .kd-menu-top {
+    position: absolute;
+    top: calc(var(--kd-safe-top) + 12px);
+    left: 0;
+    right: 0;
+    padding: 0 calc(var(--kd-safe-right) + 18px) 0 18px;
+    flex-direction: row-reverse;
+  }
+
+  .kd-menu-title {
+    margin-top: auto;
+    text-align: left;
+  }
+
+  .kd-menu-title .kd-logo {
+    font-size: min(60px, 12vh);
+  }
+
+  .kd-menu-title .kd-logo small {
+    margin-bottom: 4px;
+  }
+
+  .kd-menu-form {
+    margin-top: 0;
+    margin-bottom: auto;
+    flex: none;
+  }
+}
+
+/* Lower than 400 px there is no room for the line under the title… */
+@media (orientation: landscape) and (max-height: 400px) {
+  .kd-menu-sub {
+    display: none;
+  }
+}
+
+/* …and lower than 340 px (the smallest phones) the screen's own margins give way too. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .kd-menu {
+    gap: 8px;
+    padding-top: calc(var(--kd-safe-top) + 10px);
+    padding-bottom: calc(var(--kd-safe-bottom) + 10px);
+  }
+}
+
+/* The creator on a phone held sideways that is narrower than 760 px (667 × 375, 740 × 360,
+   568 × 320): the sheet along the bottom left its options a strip of 17 to 36 px. Such a
+   screen gets the column a wide screen has (ui/creator.js) — the engine measures the
+   panel and frames the character in what is left. The categories stay on one line, as
+   in the sheet. Named through #kd-ui to outrank the rules the creator adds at run time. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 759.98px) {
+  #kd-ui > .kd-cr-panel,
+  #kd-ui > .kd-cr-panel.kd-cr-panel--soul {
+    top: 0;
+    left: auto;
+    width: min(400px, 52vw);
+    height: auto;
+    max-height: none;
+    gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px))
+      calc(8px + env(safe-area-inset-bottom, 0px)) 12px;
+    border-radius: 28px 0 0 28px;
+    box-shadow: -8px 0 30px rgba(43, 34, 56, 0.2);
+    animation-name: kd-cr-side;
+  }
+
+  /* two bodies side by side in a column this narrow: a smaller picture, the word on one line */
+  #kd-ui > .kd-cr-panel .kd-cr-opt--body {
+    padding: 2px 8px 2px 4px;
+  }
+
+  #kd-ui > .kd-cr-panel .kd-cr-opt--body .kd-cr-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  #kd-ui > .kd-cr-panel .kd-cr-opt--body .kd-cr-name {
+    white-space: nowrap;
+  }
+}
+
+/* …and wide enough for three phrases side by side (a small phone keeps two and scrolls). */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 760px) {
+  .kd-touch .kd-chat-words {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-chat-line,
+  .kd-chat-panel,
+  .kd-ppl {
+    animation-duration: 0.01s;
+  }
+
+  .kd-chat-line,
+  .kd-chat-phrase {
+    transition: none;
+  }
+}
+
+/* ── review round 1 (2026-11-11): where the log and the people card may not go ── */
+
+/* While the people card is open nothing stands above it: the card itself is what reaches
+   furthest up, and it stops under the hearts (see below). */
+.kd-chat--people .kd-chat-log {
+  display: none;
+}
+
+/* An upright phone: the player's own character stands in the middle of the screen and
+   the log grows upward from just above the jump buttons — over the character, when it
+   was six lines of any length. So the log keeps under the feet: one row per line (the
+   bubble over a head, and the open panel, carry a line in full), and only as many of
+   the newest lines as fit between the feet and the buttons. A card over the same spot
+   (voice) takes the log's place.
+
+   Where the feet are depends on the shape of the screen (the camera sees wider on a
+   taller one). Measured in the page, feet / lowest edge of the log, in px:
+     390x844  515 / 613      390x753  471 / 540      390x700  444 / 498
+     360x640  400 / 454      767x1024 694 / 737
+   A line is 25 px high, 29 px with its gap. */
+@media (orientation: portrait) {
+  .kd-touch .kd-chat:not(.kd-chat--open) .kd-chat-log {
+    /* (a second guard: whatever the count, nothing rises above 61 % of the height) */
+    max-height: max(0px, calc(39vh - var(--kd-talk-panel)));
+    overflow: hidden;
+    /* what does not fit is cut off at the top: the newest line is the lowest */
+    justify-content: flex-end;
+  }
+
+  .kd-touch .kd-chat:not(.kd-chat--open) .kd-chat-line {
+    flex: none;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* one line… */
+  .kd-touch .kd-chat:not(.kd-chat--open) .kd-chat-line:nth-last-child(n + 2) {
+    display: none;
+  }
+
+  .kd-touch .kd-chat--voice .kd-chat-log {
+    display: none;
+  }
+}
+
+@supports (height: 1dvh) {
+  @media (orientation: portrait) {
+    .kd-touch .kd-chat:not(.kd-chat--open) .kd-chat-log {
+      max-height: max(0px, calc(39dvh - var(--kd-talk-panel)));
+    }
+  }
+}
+
+/* …two on a phone at least 1.9 times as tall as wide… */
+@media (orientation: portrait) and (max-aspect-ratio: 10/19) and (min-height: 700px) {
+  .kd-touch .kd-chat:not(.kd-chat--open) .kd-chat-line:nth-last-child(2) {
+    display: block;
+  }
+}
+
+/* …three on one at least 2.1 times as tall (a phone of today, held upright, full screen). */
+@media (orientation: portrait) and (max-aspect-ratio: 10/21) and (min-height: 800px) {
+  .kd-touch .kd-chat:not(.kd-chat--open) .kd-chat-line:nth-last-child(3) {
+    display: block;
+  }
+}
+
+/* The people card. Two rows of the list are always in sight (the rest scrolls): with one
+   row cut in half, the second player and their mute switch were out of reach. */
+.kd-ppl-list {
+  min-height: 96px;
+}
+
+/* (alone in the room there is one row, and the line under it) */
+.kd-ppl--alone .kd-ppl-list {
+  min-height: 46px;
+}
+
+/* On a screen with room to spare the card stops under the block of hearts, stars and zone
+   (and the buttons on the other side): its list scrolls. Never smaller than what the
+   head, two rows and the invite button need. */
+@media (min-height: 521px) {
+  .kd-ppl {
+    max-height: max(230px, calc(100vh - var(--kd-talk-panel) - var(--kd-safe-top) - 160px));
+  }
+}
+
+@supports (height: 1dvh) {
+  @media (min-height: 521px) {
+    .kd-ppl {
+      max-height: max(230px, calc(100dvh - var(--kd-talk-panel) - var(--kd-safe-top) - 160px));
+    }
+  }
+}
+
+/* A low screen has no room for the notes under the list: the list and the invite button
+   come first. (What voice does with the network is said again where voice is switched
+   on.) Where a mouse plays, the one line that carries a way out — "voice does not work
+   inside this page, open it in its own tab" — stays down to 520 px; on a touch screen
+   the game's own buttons take that room. */
+@media (max-height: 640px) {
+  /* (two classes: the lines that are flex rows are notes too) */
+  .kd-ppl .kd-ppl-note {
+    display: none;
+  }
+
+  html:not(.kd-touch) .kd-ppl .kd-ppl-framed {
+    display: flex;
+  }
+}
+
+/* …and there the card is never smaller than the head, two rows, that line and the button. */
+@media (min-height: 521px) {
+  html:not(.kd-touch) .kd-ppl {
+    max-height: max(270px, calc(100vh - var(--kd-talk-panel) - var(--kd-safe-top) - 160px));
+  }
+}
+
+@supports (height: 1dvh) {
+  @media (min-height: 521px) {
+    html:not(.kd-touch) .kd-ppl {
+      max-height: max(270px, calc(100dvh - var(--kd-talk-panel) - var(--kd-safe-top) - 160px));
+    }
+  }
+}
+
+/* A phone held sideways, also inside another page whose toolbar takes the bottom: the
+   head, two rows and the invite button fit into 190 px. */
+@media (max-height: 520px) {
+  html:not(.kd-touch) .kd-ppl .kd-ppl-framed {
+    display: none;
+  }
+
+  .kd-ppl {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .kd-ppl-row {
+    min-height: 42px;
+  }
+
+  .kd-ppl-list {
+    min-height: 88px;
+  }
+
+  .kd-ppl--alone .kd-ppl-list {
+    min-height: 42px;
+  }
+}
+
+/* ── the start screen: a line above the form, and where voice works when this page has
+   no microphone (menu.js) ── */
+
+.kd-menu-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(227, 167, 47, 0.2);
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.kd-menu-own {
+  margin: 0;
+  padding: 0 6px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--kd-ink-soft);
+}
+
+.kd-menu-own-link {
+  /* a thumb's worth of height without making the line taller */
+  display: inline-block;
+  margin: -6px 0;
+  padding: 6px 2px;
+  font-weight: 900;
+  white-space: nowrap;
+  color: var(--kd-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  /* (the start screen has no height to spare there: the microphone button says it later) */
+  .kd-menu-own {
+    display: none;
+  }
+}
+
+/* ═══ end of talking ═══ */
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   VOICE in a room for friends (CHAT_VOICE_SPEC.md §5, §6; the calls are
+   client/voice.js). Everything from here to "end of voice" belongs to the
+   microphone button of ui/hud.js and to the voice card and the voice marks of the
+   people list in ui/chat.js. It leans on the talking block above: the button sits
+   in the same dock as the chat button, the card in the same column as the panels.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── the microphone button (hud.js): in the page only in a room for friends ── */
+
+.kd-hud-mic {
+  position: relative;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.12s ease;
+}
+
+.kd-hud-mic-ico {
+  display: inline-flex;
+}
+
+.kd-hud-mic .kd-keycap {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  box-shadow: 0 0 0 2px var(--kd-cream);
+}
+
+/* waiting for the microphone, or for the room's answer */
+.kd-hud-mic.kd-busy {
+  animation: kd-voice-wait 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes kd-voice-wait {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* voice is on: the microphone is live, and the button says so in colour */
+.kd-hud-mic.kd-live {
+  background: var(--kd-ivy);
+  color: #fff;
+}
+
+.kd-hud-mic.kd-live .kd-keycap {
+  background: var(--kd-cream);
+  color: var(--kd-ink);
+  box-shadow: 0 0 0 2px var(--kd-ivy);
+}
+
+/* …and a ring that is as wide as the player's own voice is loud (--kd-voice: 0…1, set by hud.js) */
+.kd-hud-mic.kd-live.kd-speaking {
+  box-shadow: 0 4px 14px rgba(43, 34, 56, 0.16), 0 0 0 calc(2px + var(--kd-voice, 0) * 7px) rgba(63, 125, 78, 0.4);
+}
+
+/* ── the voice card (chat.js): the question before voice goes on, and every refusal ── */
+
+.kd-voice-card {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  animation: kd-toast-in 0.18s ease both;
+}
+
+.kd-voice-text {
+  margin: 0;
+  padding: 0 4px;
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+
+.kd-voice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* room for the buttons' shadows */
+  padding-bottom: 6px;
+}
+
+.kd-voice-actions > .kd-btn {
+  flex: 1 1 auto;
+  /* (one of them can be a link: "open the game in its own tab") */
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ── the people list (chat.js): voice still connecting to a player, or not at all ── */
+
+.kd-ppl-voice {
+  flex: none;
+  padding-right: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--kd-ink-soft);
+}
+
+.kd-ppl-row--wait .kd-ppl-ring {
+  border-style: dashed;
+  animation: kd-voice-wait 0.8s ease-in-out infinite alternate;
+}
+
+.kd-ppl-row--failed .kd-ppl-ring {
+  border-color: #b3301c;
+}
+
+.kd-ppl-row--failed .kd-ppl-voice {
+  color: #b3301c;
+}
+
+/* what voice does with the network, under the list */
+.kd-ppl-voiceline {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.kd-ppl-voiceline svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-hud-mic.kd-busy,
+  .kd-ppl-row--wait .kd-ppl-ring {
+    animation: none;
+  }
+
+  .kd-voice-card {
+    animation-duration: 0.01s;
+  }
+}
+
+/* ── review round 1 (2026-11-11): inside a page that switched the microphone off, the
+   people card says where voice works (chat.js `setFramed`) ── */
+
+.kd-ppl-framed {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.kd-ppl-framed svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.kd-ppl-framed-link {
+  display: inline-block;
+  margin: -6px 0;
+  padding: 6px 2px;
+  font-weight: 900;
+  white-space: nowrap;
+  color: var(--kd-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ═══ end of voice ═══ */
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   A LOOK FROM A DESCRIPTION (SOUL_LOOK_SPEC.md §3; ui/soul.js). Everything from here
+   to "end of soul" belongs to the bar above the creator's tabs, to the portrait card
+   beside the character and to the portrait on the player's own row of the people card.
+
+   The bar lives inside the creator's panel (ui/creator.js, which injects its own
+   `kd-cr-` rules after this file): the panel resets every button in it and switches
+   text selection off, so the rules for buttons and the field name `.kd-soul` first.
+   The bar is one row, 44 px, whichever of its two faces it shows — the field with its
+   button, or the price with "Draw it". Under the field stands one line of small type,
+   always: whose credits Generate uses. Under that, one more only when there is something
+   to say. The creator makes its sheet taller by the row; the line is added to that below.
+
+   The card is a child of #kd-ui, under the creator's panel (z-index 30), over the world:
+     an upright phone (the panel is a sheet along the bottom)   top left, beside the head
+     a wide screen (the panel is a column on the right)          between the character
+                                                                 and the panel, mid height
+   `kd-embedded`: the page around the game owns the bottom 92 px.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.kd-soul {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.kd-soul-form,
+.kd-soul-price {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+}
+
+/* ── the field ── */
+
+.kd-soul-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  border: 2px solid var(--kd-lav);
+  border-radius: 22px;
+  background: #fff;
+  cursor: text;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kd-soul-field:not(.kd-soul-offer):focus-within {
+  border-color: #9a84f5;
+  box-shadow: 0 0 0 3px rgba(185, 167, 255, 0.42);
+}
+
+.kd-soul-spark {
+  flex: none;
+  display: inline-flex;
+  color: #9a84f5;
+}
+
+.kd-soul .kd-soul-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  /* 16px: a phone does not zoom in on a field of this size */
+  font-size: 16px;
+  color: var(--kd-ink);
+  /* a long description, and the hint on a narrow phone, end in "…" while the field rests */
+  text-overflow: ellipsis;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: manipulation;
+}
+
+/* (the ring is drawn around the whole field: see :focus-within above) */
+.kd-soul .kd-soul-input,
+.kd-soul .kd-soul-input:focus-visible {
+  outline: none;
+}
+
+.kd-soul-input::placeholder {
+  color: rgba(43, 34, 56, 0.44);
+  font-size: 14.5px;
+}
+
+.kd-soul-input:read-only {
+  color: var(--kd-ink-soft);
+}
+
+/* ── the button: "Generate", or "Sign in with Higgsfield" on two lines ── */
+
+.kd-soul .kd-soul-go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #b9a7ff 0%, #ffb7d5 100%);
+  color: var(--kd-ink);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.12;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 rgba(104, 80, 178, 0.5);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.2s ease;
+}
+
+.kd-soul .kd-soul-go:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(104, 80, 178, 0.5);
+}
+
+.kd-soul .kd-soul-go[disabled],
+.kd-soul .kd-soul-draw[disabled] {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.kd-soul--out .kd-soul-go {
+  padding: 0 14px;
+  font-size: 12.5px;
+  white-space: normal;
+  text-align: center;
+}
+
+.kd-soul--out .kd-soul-go-text {
+  max-width: 7.2em;
+}
+
+.kd-soul-ico {
+  flex: none;
+  display: inline-flex;
+}
+
+.kd-soul-spin {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(43, 34, 56, 0.2);
+  border-top-color: currentColor;
+  animation: kd-spin 0.9s linear infinite;
+}
+
+/* ── the price, in the same row and the same shape: where the field was, what it is,
+   what it costs and a quiet "Not now"; where the button was, "Draw it" ── */
+
+.kd-soul-offer {
+  padding-right: 4px;
+  cursor: default;
+}
+
+.kd-soul-price-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  margin: 0;
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* The line reads "Draw my portrait · 3 credits"; set on two lines, the dot is not drawn. */
+.kd-soul-dot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre;
+}
+
+.kd-soul-credits {
+  margin-left: -1px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: rgba(227, 167, 47, 0.3);
+  font-weight: 900;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.kd-soul .kd-soul-draw {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--kd-red);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 #b63f2b;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.2s ease;
+}
+
+.kd-soul .kd-soul-draw:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b63f2b;
+}
+
+.kd-soul-draw .kd-soul-spin {
+  border-color: rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+}
+
+.kd-soul .kd-soul-skip {
+  flex: none;
+  /* as tall as the box it is in, to its rounded end */
+  min-height: 40px;
+  padding: 0 12px 0 8px;
+  border-radius: 12px 20px 20px 12px;
+  color: var(--kd-ink-soft);
+  font-weight: 800;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.kd-soul .kd-soul-skip[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── the line under the bar ── */
+
+.kd-soul-note {
+  margin: 0;
+  padding: 0 4px;
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--kd-ink-soft);
+}
+
+.kd-soul-note:empty {
+  display: none;
+}
+
+/* Testers only, until the feature is launched: how the platform answered. */
+.kd-soul-tester {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  opacity: 0.6;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.kd-soul-note--bad {
+  color: #b3301c;
+}
+
+/* "To look like you, ask Claude or ChatGPT:" and the button that copies the request for
+   them (ui/soul.js). One row: the words wrap beside the button, never under it. */
+.kd-soul-like {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kd-soul-like > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kd-soul .kd-soul-copy {
+  flex: none;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 17px;
+  background: #fff;
+  color: var(--kd-ink);
+  box-shadow: 0 2px 0 rgba(43, 34, 56, 0.16);
+  font-weight: 800;
+  font-size: 12.5px;
+  white-space: nowrap;
+  transition: transform 0.08s ease;
+}
+
+.kd-soul .kd-soul-copy:active {
+  transform: translateY(1px);
+}
+
+/* The request itself, where the page may not copy: selected and copied by hand. */
+.kd-soul-request {
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* The creator's sheet along the bottom (ui/creator.js: `.kd-cr-panel--soul`, 46 % of the
+   height plus the bar's row, at most 400 px) is taller again by the line that always
+   stands under the field and by the row of "Copy request" (34 px and the gap of 7), so
+   the options keep the room they had. Only where the panel is that sheet: beside a wide
+   screen it is a column of the full height. */
+@media not all and (min-width: 760px) and (orientation: landscape) {
+  .kd-cr-panel.kd-cr-panel--soul {
+    height: calc(46vh + 117px);
+    height: calc(46dvh + 117px);
+    max-height: 465px;
+  }
+}
+
+/* ── the portrait card ── */
+
+.kd-soul-card {
+  position: absolute;
+  z-index: 29;
+  left: calc(var(--kd-safe-left) + 8px);
+  top: calc(var(--kd-safe-top) + 10px);
+  /* a quarter of the width: the character, in the middle, takes about a third */
+  width: clamp(92px, 25vw, 156px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 18px;
+  touch-action: manipulation;
+  animation: kd-fade 0.22s ease both;
+}
+
+.kd-soul-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  border-radius: 13px;
+  overflow: hidden;
+  background: linear-gradient(165deg, #cfc2ff 0%, #ffc4dc 55%, #ffd7ba 100%);
+}
+
+@supports not (aspect-ratio: 1) {
+  .kd-soul-frame::before {
+    content: '';
+    display: block;
+    padding-top: 133.33%;
+  }
+}
+
+.kd-soul-pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A picture can be opened in full (ui/soul.js, `view`): the frame is its button. */
+.kd-soul-frame--see {
+  cursor: zoom-in;
+}
+
+.kd-soul-frame--see:focus-visible {
+  outline: 3px solid #7a5cff;
+  outline-offset: 2px;
+}
+
+.kd-soul-zoom {
+  position: absolute;
+  z-index: 1;
+  left: 6px;
+  bottom: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 34, 56, 0.6);
+  color: #fff;
+  pointer-events: none;
+}
+
+/* The photo in full: over everything, as large as the screen lets it be, uncut. */
+.kd-soul-view {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--kd-safe-top) + 12px) calc(var(--kd-safe-right) + 12px) calc(var(--kd-safe-bottom) + 12px) calc(var(--kd-safe-left) + 12px);
+  background: rgba(24, 18, 34, 0.84);
+  cursor: zoom-out;
+  touch-action: manipulation;
+  animation: kd-fade 0.18s ease both;
+}
+
+.kd-soul-view-pic {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #efe9e2;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+  cursor: default;
+}
+
+.kd-soul-view-shut {
+  position: fixed;
+  top: calc(var(--kd-safe-top) + 12px);
+  right: calc(var(--kd-safe-right) + 12px);
+  width: 36px;
+  height: 36px;
+}
+
+/* being drawn: a soft light runs across the empty frame */
+.kd-soul-frame--wait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.55) 50%, transparent 68%);
+  background-size: 250% 100%;
+  animation: kd-soul-sheen 1.5s linear infinite;
+}
+
+@keyframes kd-soul-sheen {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+.kd-soul-spin--big {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border-width: 4px;
+  border-color: rgba(255, 255, 255, 0.55);
+  border-top-color: #fff;
+}
+
+.kd-soul-card-text {
+  margin: 0;
+  padding: 0 2px;
+  font-weight: 800;
+  font-size: 12.5px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.kd-soul-card-text:empty {
+  display: none;
+}
+
+.kd-soul-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  /* room for the buttons' shadows */
+  padding-bottom: 3px;
+}
+
+.kd-soul-card-actions > button {
+  /* side by side where the card is wide enough, one above the other where it is not */
+  flex: 1 1 86px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: transform 0.08s ease, opacity 0.2s ease;
+}
+
+.kd-soul-card-actions > button:active {
+  transform: translateY(2px);
+}
+
+.kd-soul-keep {
+  background: var(--kd-red);
+  color: #fff;
+  box-shadow: 0 3px 0 #b63f2b;
+}
+
+/* kept: the button turns into the word that says so */
+.kd-soul-keep[disabled] {
+  background: rgba(63, 125, 78, 0.16);
+  color: var(--kd-ivy);
+  box-shadow: none;
+  cursor: default;
+}
+
+.kd-soul-again {
+  background: #fff;
+  color: var(--kd-ink);
+  box-shadow: 0 3px 0 rgba(43, 34, 56, 0.16);
+}
+
+.kd-soul-again[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.kd-soul-shut {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 34, 56, 0.6);
+  color: #fff;
+}
+
+/* a thumb's worth of target around the small cross */
+.kd-soul-shut::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+@media (min-width: 760px) and (orientation: landscape) {
+  /* Beside the creator's side panel (min(400px, 44vw) wide). The character stands in
+     the middle of what the panel leaves free and is about 250 px across at most: the
+     card takes what is left on the panel's side, and never more than 236 px. */
+  .kd-soul-card {
+    left: auto;
+    right: calc(min(400px, 44vw) + 20px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(124px, calc((100vw - min(400px, 44vw) - 250px) / 2 - 28px), 236px);
+    gap: 8px;
+    padding: 8px;
+    border-radius: 22px;
+  }
+
+  .kd-soul-frame {
+    border-radius: 15px;
+  }
+
+  .kd-soul-shut {
+    top: 13px;
+    right: 13px;
+  }
+
+  .kd-embedded .kd-soul-card {
+    top: calc(50% - 46px);
+  }
+}
+
+/* ── the kept portrait on the player's own row of the people card ── */
+
+.kd-soul-face {
+  flex: none;
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--kd-pink), var(--kd-lav));
+  box-shadow: 0 0 0 2px rgba(43, 34, 56, 0.1);
+}
+
+/* A portrait is taller than wide and its head is near the top: the circle shows the
+   upper middle of it (a bit under half the width, the top third of the height). */
+.kd-soul-face img {
+  position: absolute;
+  left: -60%;
+  top: -10%;
+  width: 220%;
+  max-width: none;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-soul-spin,
+  .kd-soul-frame--wait::after {
+    animation: none;
+  }
+
+  .kd-soul-card {
+    animation-duration: 0.01s;
+  }
+
+  .kd-soul .kd-soul-go,
+  .kd-soul .kd-soul-draw,
+  .kd-soul .kd-soul-copy,
+  .kd-soul-card-actions > button {
+    transition: none;
+  }
+}
+
+/* ═══ end of soul ═══ */
+
+/* Cesinha no Mundo dos sonhos: título, carregamento só com o símbolo e fala final da Viviane */
+.kd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#kd-loading .kd-spinner {
+  width: 64px;
+  height: 64px;
+  border-width: 7px;
+}
+
+.kd-logo--cesinha span {
+  font-size: 0.62em;
+  letter-spacing: 0;
+}
+
+.kd-fim {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  margin-bottom: 14px;
+}
+
+/* logo em imagem, janela do controle pelo celular */
+.kd-menu-title .kd-logo--img { font-size: 0; line-height: 0; }
+.kd-logo--img img { width: min(480px, 88vw); height: auto; filter: drop-shadow(0 8px 18px rgba(40, 12, 90, 0.45)); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .kd-logo--img img { width: min(300px, 42vw); }
+}
+.kd-pad-back { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(20, 8, 46, 0.62); }
+.kd-pad-card { position: relative; width: min(400px, 100%); max-height: 100%; overflow: auto; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.kd-pad-card > * { flex: none; }
+.kd-pad-card h2 { margin: 0 34px; font-size: 22px; }
+.kd-pad-card .kd-btn { width: 100%; }
+.kd-pad-x { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border: 0; background: none; color: inherit; font-size: 28px; line-height: 1; cursor: pointer; }
+.kd-pad-txt { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.kd-pad-min, .kd-pad-net { font-size: 13px; opacity: 0.8; }
+.kd-pad-qr { width: min(240px, 60vw, 42vh); border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 4px #7a3fe0; }
+.kd-pad-qr svg { display: block; width: 100%; }
+.kd-pad-code { font-size: 1.35em; letter-spacing: 0.1em; white-space: nowrap; }
+.kd-pad-wait { margin: 0; font-weight: 800; color: #7a3fe0; }
+.kd-pad-ok { width: 76px; height: 76px; border-radius: 50%; font-size: 44px; line-height: 76px; color: #fff; background: #7a3fe0; }
+#kd-pad-toast { position: fixed; left: 50%; bottom: 24px; z-index: 61; padding: 10px 18px; border-radius: 99px; font-weight: 800; color: #fff; background: #5a2fc4; opacity: 0; transform: translate(-50%, 12px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+#kd-pad-toast.on { opacity: 1; transform: translate(-50%, 0); }
+#kd-menu-controls-btn { margin-top: 0 !important; }
