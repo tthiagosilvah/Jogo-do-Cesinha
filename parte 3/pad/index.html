@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Controle: Cesinha no mundo dos sonhos</title>
+<meta name="theme-color" content="#0b0626"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0626;color:#fff;font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;overscroll-behavior:none}
+button{font-family:inherit}
+#pad{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;--u:min(1vh,.5vw);background:radial-gradient(120% 130% at 50% 0,#3a1b86 0,#1b0d4d 48%,#0b0626 100%)}
+/* celular em pé: o controle aparece deitado, sem depender da rotação automática */
+@media (orientation:portrait){#pad{width:100vh;width:100dvh;height:100vw;--u:min(1vw,.5vh);transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+.stick{position:absolute;border-radius:50%;background:radial-gradient(circle,#1a0c47 0 38%,#2b1570 70%,#3b1f94);box-shadow:inset 0 0 0 3px #7a55ff,inset 0 10px 30px #0008,0 0 24px #7a3fe055}
+.stick i{position:absolute;left:27%;top:27%;width:46%;height:46%;border-radius:50%;background:linear-gradient(#fff,#e3d3ff);box-shadow:0 0 0 4px #ff5be0,0 8px 18px #000a;pointer-events:none}
+#L{left:5%;bottom:13%;width:calc(var(--u)*54);height:calc(var(--u)*54)}
+#R{right:calc(var(--u)*50 + 7%);bottom:10%;width:calc(var(--u)*37);height:calc(var(--u)*37)}
+#R{background:#ffffff0a;box-shadow:inset 0 0 0 2px #ffffff30}
+#R i{background:#ffffff38;box-shadow:0 0 0 2px #ffffff45}
+#R .cap{opacity:.45}
+.b{position:absolute;border:0;border-radius:50%;color:#fff;font-weight:800;font-size:calc(var(--u)*6.2);line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 -8px 0 #0003,0 6px 0 #0007}
+.b.on{transform:translateY(4px) scale(.96);filter:brightness(1.25);box-shadow:inset 0 -3px 0 #0003,0 2px 0 #0007}
+.b svg{width:42%;margin-bottom:4%;pointer-events:none}
+#A{right:5%;bottom:10%;width:calc(var(--u)*42);height:calc(var(--u)*42);background:linear-gradient(#ff7ae8,#c22bd6)}
+#B{right:calc(5% + var(--u)*8);bottom:calc(14% + var(--u)*42);width:calc(var(--u)*30);height:calc(var(--u)*30);background:linear-gradient(#6f8dff,#4a35e0)}
+#B.no{opacity:.35}
+#mid{position:absolute;left:50%;top:4%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2)}
+#mid img{width:calc(var(--u)*54)}
+#row{display:flex;gap:10px}
+.s{border:0;border-radius:99px;padding:.6em 1.1em;background:#ffffff22;color:#fff;font-weight:800;font-size:max(10px,calc(var(--u)*4.2));box-shadow:inset 0 0 0 2px #ffffff30;white-space:nowrap}
+.s.on{background:#fff;color:#2b1570}
+#S.go{background:linear-gradient(#ff7ae8,#c22bd6);box-shadow:0 0 18px #ff5be0aa}
+#led{font-size:max(10px,calc(var(--u)*3.8));display:flex;align-items:center;gap:.5em;opacity:.9}
+#led:before{content:"";width:.75em;height:.75em;border-radius:50%;background:#ffb13d}
+#led.ok:before{background:#5dff9b;box-shadow:0 0 10px #5dff9b}#led.bad:before{background:#ff5470}
+.cap{position:absolute;left:0;right:0;bottom:-1.6em;text-align:center;font-size:max(10px,calc(var(--u)*3.6));opacity:.65;pointer-events:none}
+#ask{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(120% 120% at 50% 0,#3a1b86,#0b0626);z-index:5;touch-action:auto;overflow:auto}
+#ask.on{display:flex}#ask img{width:min(320px,80vw)}#ask p{margin:0;max-width:22em;font-weight:600;line-height:1.4}
+#ask input{width:7.2em;font:800 30px ui-monospace,monospace;letter-spacing:.14em;text-align:center;text-transform:uppercase;padding:.35em;border-radius:14px;border:3px solid #7a55ff;background:#fff;color:#2b1570;-webkit-user-select:text;user-select:text}
+#ask button{border:0;border-radius:99px;padding:.7em 2em;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(#ff7ae8,#c22bd6)}
+#msg{color:#ffd0f6;min-height:1.4em}
+</style></head><body>
+<div id="pad">
+  <div class="stick" id="L"><i></i><span class="cap">andar</span></div>
+  <div class="stick" id="R"><i></i><span class="cap">câmera</span></div>
+  <button class="b" id="B" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M5.2 6.2C8 4.6 16 4.6 18.8 6.2c1.7 1 1.7 10.6 0 11.6C16 19.4 8 19.4 5.2 17.8c-1.7-1-1.7-10.6 0-11.6z"/></svg>Bater</button>
+  <button class="b" id="A" type="button"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3l7 8h-4.2v9H9.2v-9H5z"/></svg>Pular</button>
+  <div id="mid"><img src="../assets/logo.svg" alt="Cesinha no mundo dos sonhos"><div id="led" role="status">Conectando…</div><div id="row"><button class="s" id="S" type="button">Iniciar</button><button class="s" id="F" type="button">Tela cheia</button></div></div>
+</div>
+<form id="ask"><img src="../assets/logo.svg" alt="Cesinha no mundo dos sonhos"><p>No computador, clique em <b>Jogar com um controle</b> e digite aqui o código que aparece:</p><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código"><button>Conectar</button><p id="msg" role="alert"></p></form>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, RELAY = 'relay.php';
+  var room = '', key = '', since = 0, run = 0, dc = null, pc = null, inflight = false, lastSent = 0, dirty = true;
+  // botões como contadores: se uma mensagem se perder, a próxima ainda conta o toque
+  var s = { t: 's', id: Math.random().toString(36).slice(2, 8), n: 0, x: 0, y: 0, rx: 0, ry: 0, j: 0, jc: 0, sc: 0, st: 0 };
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* sem vibração */ } }
+  function led(c, t) { $('led').className = c; $('led').textContent = t; }
+  function ask(t) { run++; room = key = ''; $('msg').textContent = t || ''; $('ask').classList.add('on'); }
+  function call(op, body, q) {
+    return fetch(RELAY + '?op=' + op + '&room=' + room + (key ? '&key=' + key : '') + (q || ''), { method: body === undefined ? 'GET' : 'POST', cache: 'no-store', body: body === undefined ? undefined : JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { var e = new Error(j.err); e.gone = j.err === 'sala'; throw e; } return j; });
+  }
+  function join(code) {
+    run++; room = code.toUpperCase(); key = ''; led('', 'Conectando…');
+    call('join', {}).then(function (j) { key = j.key; since = j.seq; $('ask').classList.remove('on'); history.replaceState(null, '', '#' + room); led('ok', 'Conectado'); dirty = true; poll(run); })
+      .catch(function (e) { if (e.gone) ask('Código não encontrado. Confira o código na tela do computador.'); else ask('Sem resposta do computador. Confira se os dois estão no mesmo Wi-Fi.'); });
+  }
+  function poll(id) {
+    if (id !== run) return;
+    call('poll', undefined, '&since=' + since).then(function (j) { if (id !== run) return; since = j.seq; j.msgs.forEach(got); led('ok', 'Conectado'); poll(id); })
+      .catch(function (e) { if (id !== run) return; if (e.gone) ask('A ligação foi encerrada. Leia o QR code de novo.'); else { led('bad', 'Reconectando…'); setTimeout(function () { poll(id); }, 900); } });
+  }
+  function got(m) {
+    if (m.t === 'rtc') answer(m.sdp);
+    else if (m.t === 'hi?') call('send', [{ t: 'hi' }]).catch(function () {});
+    else if (m.t === 'v') buzz(m.ms);
+    else if (m.t === 'g') { $('B').classList.toggle('no', !m.swing); $('S').classList.toggle('go', !!m.menu); }
+  }
+  function answer(sdp) {
+    if (typeof RTCPeerConnection !== 'function') return;
+    if (pc) pc.close();
+    dc = null; var me = pc = new RTCPeerConnection({ iceServers: [] });
+    me.ondatachannel = function (e) { dc = e.channel; dc.onmessage = function (v) { try { got(JSON.parse(v.data)); } catch (x) { /* ignora */ } }; dirty = true; };
+    me.setRemoteDescription({ type: 'offer', sdp: sdp }).then(function () { return me.createAnswer(); }).then(function (a) { return me.setLocalDescription(a); })
+      .then(function () { return new Promise(function (r) { var f = function () { if (me.iceGatheringState === 'complete') r(); }; me.onicegatheringstatechange = f; f(); setTimeout(r, 1200); }); })
+      .then(function () { return call('send', [{ t: 'rtc', sdp: me.localDescription.sdp }]); }).catch(function () { /* segue pelo relay */ });
+  }
+  setInterval(function () {
+    if (!key) return;
+    var now = performance.now(), live = dc && dc.readyState === 'open';
+    if (!dirty && now - lastSent < (live ? 400 : 900)) return;
+    if (live) { s.n++; dc.send(JSON.stringify(s)); dirty = false; lastSent = now; return; }
+    if (inflight) return; // pelo relay vai uma de cada vez, sempre com o estado mais novo
+    s.n++; dirty = false; lastSent = now; inflight = true;
+    call('send', [s]).catch(function () { dirty = true; }).then(function () { inflight = false; });
+  }, 16);
+
+  // ---- analógicos (o vetor é girado quando o controle está desenhado deitado numa tela em pé)
+  var portrait = function () { return matchMedia('(orientation:portrait)').matches; };
+  function stick(el, ax, ay) {
+    var pid = null, k = el.firstElementChild;
+    function move(e) {
+      var r = el.getBoundingClientRect(), R = r.width / 2, dx = (e.clientX - r.left - R) / (R * 0.72), dy = (e.clientY - r.top - R) / (R * 0.72);
+      if (portrait()) { var t = dx; dx = dy; dy = -t; }
+      var l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; l = 1; }
+      var g = l < 0.13 ? 0 : (l - 0.13) / 0.87 / l;
+      s[ax] = +(dx * g).toFixed(3); s[ay] = +(dy * g * (ay === 'y' ? -1 : 1)).toFixed(3); dirty = true;
+      k.style.transform = 'translate(' + dx * 72 + '%,' + dy * 72 + '%)';
+    }
+    function stop() { pid = null; s[ax] = s[ay] = 0; dirty = true; k.style.transform = ''; }
+    function end(e) { if (e.pointerId === pid) stop(); }
+    el.addEventListener('pointerdown', function (e) { if (pid !== null) return; pid = e.pointerId; try { el.setPointerCapture(pid); } catch (x) { /* sem captura */ } move(e); });
+    el.addEventListener('pointermove', function (e) { if (e.pointerId === pid) move(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { el.addEventListener(n, end); });
+    return stop;
+  }
+  function button(el, down, up) {
+    var pid = null;
+    function stop() { if (pid === null) return; pid = null; el.classList.remove('on'); if (up) up(); dirty = true; }
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); if (pid !== null) return; pid = e.pointerId; try { el.setPointerCapture(pid); } catch (x) { /* sem captura */ } el.classList.add('on'); buzz(14); down(); dirty = true; });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { el.addEventListener(n, function (e) { if (e.pointerId === pid) stop(); }); });
+    return stop;
+  }
+  var release = [stick($('L'), 'x', 'y'), stick($('R'), 'rx', 'ry'), button($('A'), function () { s.j = 1; s.jc++; }, function () { s.j = 0; }), button($('B'), function () { s.sc++; }), button($('S'), function () { s.st++; })];
+  function lock() { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').catch(function () {}); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) release.forEach(function (f) { f(); }); else lock(); });
+  ['contextmenu', 'gesturestart', 'dblclick'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+  document.addEventListener('touchmove', function (e) { if (!$('ask').classList.contains('on')) e.preventDefault(); }, { passive: false });
+  var d = document.documentElement; if (!d.requestFullscreen) $('F').style.display = 'none';
+  $('F').addEventListener('click', function () {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    d.requestFullscreen().then(function () { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); }).catch(function () {});
+  });
+  lock();
+  $('ask').addEventListener('submit', function (e) { e.preventDefault(); var c = $('code').value.replace(/[^a-z0-9]/gi, ''); if (c.length === 6) join(c); else $('msg').textContent = 'O código tem 6 letras e números.'; });
+  function fromHash() { var h = location.hash.slice(1); if (!/^[a-z0-9]{6}$/i.test(h)) return false; if (h.toUpperCase() !== room) join(h); return true; }
+  addEventListener('hashchange', fromHash);
+  if (!fromHash()) ask();
+})();
+</script></body></html>
